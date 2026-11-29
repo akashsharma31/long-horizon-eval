@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "long-horizon-eval"
+version = "0.1.0"
+description = "Score long agent runs against a milestone plan: partial credit, first failure, regressions, abandoned subgoals and stalls."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akash Sharma" }]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+long-horizon-eval = "long_horizon_eval.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

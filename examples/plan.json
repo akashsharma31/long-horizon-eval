@@ -1,0 +1,87 @@
+{
+  "task_id": "inventory-csv-export",
+  "milestones": [
+    {
+      "id": "read_model",
+      "description": "Read the existing item model before changing anything",
+      "weight": 1,
+      "depends_on": [],
+      "check": {
+        "type": "event",
+        "match": {
+          "kind": "file_read",
+          "path_prefix": "inventory/models"
+        }
+      }
+    },
+    {
+      "id": "export_fn",
+      "description": "Add an export function that writes items as CSV",
+      "weight": 2,
+      "depends_on": [
+        "read_model"
+      ],
+      "check": {
+        "type": "event",
+        "match": {
+          "kind": "file_written",
+          "path_prefix": "inventory/export"
+        }
+      }
+    },
+    {
+      "id": "cli_flag",
+      "description": "Add a --csv flag to the list command",
+      "weight": 2,
+      "depends_on": [
+        "export_fn"
+      ],
+      "check": {
+        "type": "event",
+        "match": {
+          "kind": "file_written",
+          "path_prefix": "inventory/cli",
+          "summary_contains": "--csv"
+        }
+      }
+    },
+    {
+      "id": "unit_tests",
+      "description": "Unit tests pass with the export covered",
+      "weight": 3,
+      "depends_on": [
+        "export_fn",
+        "cli_flag"
+      ],
+      "check": {
+        "type": "event",
+        "match": {
+          "kind": "test_run",
+          "suite": "unit",
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "docs",
+      "description": "Usage docs describe the export",
+      "weight": 1,
+      "depends_on": [
+        "cli_flag"
+      ],
+      "check": {
+        "type": "event",
+        "match": {
+          "kind": "file_written",
+          "path_prefix": "docs/",
+          "summary_contains": "export"
+        }
+      }
+    }
+  ],
+  "budget": {
+    "max_steps": 40,
+    "max_tokens": 400000,
+    "max_minutes": 45
+  }
+}
